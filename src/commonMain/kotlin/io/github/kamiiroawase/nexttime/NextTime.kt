@@ -771,7 +771,7 @@ private fun Schedule.nextLunarTarget(
             // 农历年 Y 的候选最晚落在公历次年春节前（约次年 2 月中）：Y 早于 now 两年
             // 及以上时候选必然已过，跳过昂贵的历法换算只步进（跨数十年即数百次换算）
             if (year > nowYear - 2) {
-                val day = minOf(first.day, LunarMonth.fromYm(year, candidate).getDayCount())
+                val day = minOf(first.day, LunarMonth.fromYm(year, candidate).dayCount)
 
                 // 农历 9999 年的末月跨入公历 10000 年：候选先按年表日数定位（见
                 // LunarYearTable.beyondSupportedRange），拉出支持范围即按年表越界处理，
@@ -830,7 +830,7 @@ private fun Schedule.previousLunarTarget(
         y: Int,
         m: Int,
     ): Instant {
-        val day = minOf(first.day, LunarMonth.fromYm(y, m).getDayCount())
+        val day = minOf(first.day, LunarMonth.fromYm(y, m).dayCount)
         val solar = LunarDay.fromYmd(y, m, day).getSolarDay()
         return compose(LocalDate(solar.year, solar.month, solar.day), time, zone)
     }
@@ -843,7 +843,7 @@ private fun Schedule.previousLunarTarget(
         y: Int,
         m: Int,
     ): Instant? {
-        val day = minOf(first.day, LunarMonth.fromYm(y, m).getDayCount())
+        val day = minOf(first.day, LunarMonth.fromYm(y, m).dayCount)
         if (table.beyondSupportedRange(m, day)) return null
         val solar = LunarDay.fromYmd(y, m, day).getSolarDay()
         return compose(LocalDate(solar.year, solar.month, solar.day), time, zone)
@@ -924,7 +924,7 @@ private class LunarYearTable {
     var year: Int = Int.MIN_VALUE
         private set
 
-    /** 当年闰月（闰 m 月为 m，0 表示无闰月；tyme 的 getLeapMonth 恒非负，负数月序仅存在于 LunarMonth/LunarDay 的月份值） */
+    /** 当年闰月（闰 m 月为 m，0 表示无闰月；tyme 的 leapMonth 恒非负，负数月序仅存在于 LunarMonth/LunarDay 的月份值） */
     var leapMonth: Int = 0
         private set
 
@@ -941,9 +941,9 @@ private class LunarYearTable {
         if (this.year == year) return
         val lunarYear = LunarYear.fromYear(year)
         this.year = year
-        leapMonth = lunarYear.getLeapMonth()
+        leapMonth = lunarYear.leapMonth
         months = lunarYear.getMonths()
-        normalMonths = months.filter { it.getMonthWithLeap() > 0 }
+        normalMonths = months.filter { it.monthValue > 0 }
     }
 
     /**
@@ -961,8 +961,8 @@ private class LunarYearTable {
         val cny = LunarDay.fromYmd(year, 1, 1).getSolarDay()
         var start = LocalDate(cny.year, cny.month, cny.day).toEpochDays()
         for (m in months) {
-            if (m.getMonthWithLeap() == month) break
-            start += m.getDayCount()
+            if (m.monthValue == month) break
+            start += m.dayCount
         }
         return start + day - 1 > MAX_SUPPORTED_EPOCH_DAYS
     }
@@ -996,18 +996,18 @@ private fun stepLunarMonth(
 
     // 月表项自带所属农历年，必须同年同月匹配，否则冬月/腊月会匹配到相邻年份的
     // 同名月导致年份不推进、死循环
-    var index = months.indexOfFirst { it.getMonthWithLeap() == month && it.year == year }
+    var index = months.indexOfFirst { it.monthValue == month && it.year == year }
 
     // 闰月被过滤时（闰月日日程 + 闰月不参与），按普通月定位继续沿月序推进
     if (index < 0 && month < 0) {
-        index = months.indexOfFirst { it.getMonthWithLeap() == -month && it.year == year }
+        index = months.indexOfFirst { it.monthValue == -month && it.year == year }
     }
 
     if (index in 0 until months.size - 1) {
         // 月表项自带所属农历年，后继的年份与月份须一并采用、不能沿用当前 year——
         // 否则跨年处的年份不推进、在当年正月与腊月间死循环
         val next = months[index + 1]
-        return next.year to next.getMonthWithLeap()
+        return next.year to next.monthValue
     }
     // 末项（当年腊月，tyme4kt 的月表只含当年 12/13 个月）的后继是次年正月
     return year + 1 to 1
