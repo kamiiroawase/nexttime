@@ -23,7 +23,7 @@ class LunarNextTargetTest {
 
     @Test
     fun `农历年重复保持农历月日`() {
-        assertEquals(6, LunarYear.fromYear(2025).getLeapMonth())
+        assertEquals(6, LunarYear.fromYear(2025).leapMonth)
 
         val schedule =
             schedule(
@@ -100,7 +100,7 @@ class LunarNextTargetTest {
         assertEquals(2036, targetLunar.year)
         assertEquals(-6, targetLunar.month)
         assertEquals(1, targetLunar.day)
-        assertEquals(6, LunarYear.fromYear(2036).getLeapMonth())
+        assertEquals(6, LunarYear.fromYear(2036).leapMonth)
         assertTrue(target > now)
     }
 
@@ -122,7 +122,7 @@ class LunarNextTargetTest {
         val targetLunar = lunarOf(target, shanghai)
         assertEquals(-6, targetLunar.month)
         assertEquals(1, targetLunar.day)
-        assertEquals(6, LunarYear.fromYear(targetLunar.year).getLeapMonth())
+        assertEquals(6, LunarYear.fromYear(targetLunar.year).leapMonth)
         assertTrue(target > now)
     }
 
@@ -205,7 +205,7 @@ class LunarNextTargetTest {
 
         val targetLunar = lunarOf(target, shanghai)
         assertEquals(7, targetLunar.month)
-        assertEquals(minOf(30, LunarMonth.fromYm(2025, 7).getDayCount()), targetLunar.day)
+        assertEquals(minOf(30, LunarMonth.fromYm(2025, 7).dayCount), targetLunar.day)
     }
 
     @Test
@@ -350,7 +350,7 @@ class LunarNextTargetTest {
     fun `农历月重复腊月锚点跨无闰月年推进到次年正月`() {
         // 2026 农历年无闰月，月表末尾是本年腊月：自腊月步进到月表末尾后须跨年
         // 推进到次年正月，否则 year 不推进、在正月与腊月间死循环（回归）
-        assertEquals(0, LunarYear.fromYear(2026).getLeapMonth())
+        assertEquals(0, LunarYear.fromYear(2026).leapMonth)
 
         val schedule =
             schedule(
@@ -507,7 +507,7 @@ class LunarNextTargetTest {
         val targetLunar = lunarOf(target, shanghai)
         assertEquals(-6, targetLunar.month)
         assertEquals(1, targetLunar.day)
-        assertEquals(6, LunarYear.fromYear(targetLunar.year).getLeapMonth())
+        assertEquals(6, LunarYear.fromYear(targetLunar.year).leapMonth)
         assertEquals(0, (targetLunar.year - 2025) % 2)
         assertTrue(target > now)
     }
@@ -720,7 +720,7 @@ class LunarNextTargetTest {
     fun `闰月日年重复参与间隔二格点年退化普通月`() {
         // 闰六月初一每 2 年、闰月参与：格点年 2027 无闰六月，当年退化为普通六月初一
         // （格点 + 退化组合此前只有单间隔被钉住）
-        assertEquals(0, LunarYear.fromYear(2027).getLeapMonth())
+        assertEquals(0, LunarYear.fromYear(2027).leapMonth)
 
         val schedule =
             schedule(
